@@ -261,13 +261,12 @@ export const DriverManagementPage: React.FC<DriverManagementPageProps> = ({ role
                 <th className="px-4 py-3.5">Auto Number</th>
                 <th className="px-4 py-3.5">Driver Status</th>
                 <th className="px-4 py-3.5">Verification Status</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {paginatedDrivers.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={8} className="px-4 py-12 text-center text-slate-500">
                     No drivers match your search or filter criteria.
                   </td>
                 </tr>
@@ -310,28 +309,6 @@ export const DriverManagementPage: React.FC<DriverManagementPageProps> = ({ role
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <StatusBadge status={driver.verificationStatus} />
-                    </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          onClick={() => setSelectedDriver(driver)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-                          title="View Details"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>View</span>
-                        </button>
-                        {hasReport && (
-                          <button
-                            onClick={() => navigate(`${basePath}/drivers/${driver.id}/report`)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#168D45]/30 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-[#0D642F] hover:bg-emerald-100 transition-colors cursor-pointer"
-                            title="Daily, monthly and yearly report"
-                          >
-                            <BarChart3 className="h-3.5 w-3.5" />
-                            <span>Report</span>
-                          </button>
-                        )}
-                      </div>
                     </td>
                   </tr>
                 ))

@@ -13,12 +13,8 @@ import {
   UserCog,
   BarChart3,
   Bell,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ChevronDown,
   FilePlus2,
   ListChecks,
-  BellRing,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
@@ -32,12 +28,25 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => setMenuOpen(false), [location.pathname]);
+  const notifRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!menuOpen) return;
+    setMenuOpen(false);
+    setNotifOpen(false);
+  }, [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen && !notifOpen) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+      if (e instanceof KeyboardEvent) {
+        if (e.key === 'Escape') {
+          setMenuOpen(false);
+          setNotifOpen(false);
+        }
+        return;
+      }
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+      if (!notifRef.current?.contains(e.target as Node)) setNotifOpen(false);
     };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', close);
@@ -45,18 +54,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
       document.removeEventListener('mousedown', close);
       document.removeEventListener('keydown', close);
     };
-  }, [menuOpen]);
+  }, [menuOpen, notifOpen]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
 
   const isSuperAdmin = role === 'super-admin';
   const isRegAdmin = role === 'registration-admin';
-  const openApplications = applications.filter((a) => a.status === 'In Progress').length;
+  const openAppsList = applications.filter((a) => a.status === 'In Progress');
+  const openApplications = openAppsList.length;
   // Admin: drivers who have not sent today's entry yet
   const todayKey = new Date().toLocaleDateString('en-CA');
   const reportedToday = new Set(dailyEntries.filter((e) => e.date === todayKey).map((e) => e.driverId));
-  const notReportedToday = drivers.filter((d) => d.appRegistered && d.status === 'Active' && !reportedToday.has(d.id)).length;
+  const notReportedDrivers = drivers.filter((d) => d.appRegistered && d.status === 'Active' && !reportedToday.has(d.id));
+  const notReportedToday = notReportedDrivers.length;
   const roleTitle = isSuperAdmin ? 'Super Admin' : isRegAdmin ? 'Registration Admin' : 'Admin';
   const bellCount = isSuperAdmin || isRegAdmin ? openApplications : notReportedToday;
   const bellTitle = isSuperAdmin || isRegAdmin ? 'Applications in progress' : 'Drivers not reported today';
@@ -70,8 +81,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
       badge: notReportedToday > 0 ? notReportedToday : undefined,
     },
     { label: 'Driver Management', to: '/admin/drivers', icon: Users },
-    { label: 'Notifications', to: '/admin/notifications', icon: BellRing },
-    { label: 'Reports & Downloads', to: '/admin/reports', icon: FileSpreadsheet },
+    { label: 'Reports', to: '/admin/reports', icon: FileSpreadsheet },
     { label: 'Profile', to: '/admin/profile', icon: UserCircle },
   ];
 
@@ -84,7 +94,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
       icon: ListChecks,
       badge: openApplications > 0 ? openApplications : undefined,
     },
-    { label: 'Notifications', to: '/super-admin/notifications', icon: BellRing },
     { label: 'Reports', to: '/super-admin/reports', icon: BarChart3 },
     { label: 'Admin Accounts', to: '/super-admin/admins', icon: UserCog },
     { label: 'Profile', to: '/super-admin/profile', icon: UserCircle },
@@ -109,8 +118,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
     [...navItems]
       .sort((a, b) => b.to.length - a.to.length)
       .find((i) => location.pathname === i.to || location.pathname.startsWith(i.to + '/'))?.label ||
-    (location.pathname.includes('/applications/') ? 'Application' : location.pathname.includes('/analytics/') ? 'Analytics' : 'Dashboard');
-  const portalName = isSuperAdmin ? 'Super Admin Portal' : isRegAdmin ? 'Registration Portal' : 'Admin Portal';
+    (location.pathname.includes('/applications/')
+      ? 'Application'
+      : location.pathname.includes('/analytics/')
+        ? 'Analytics'
+        : 'Dashboard');
   const initials = (session?.name || '?')
     .split(/\s+/)
     .filter(Boolean)
@@ -155,13 +167,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
                 <h1 className="text-base font-bold tracking-tight text-white font-heading leading-tight truncate">
                   Shishu Mandir
                 </h1>
-                <p className="text-[11px] font-medium text-white/65 truncate">
-                  {isSuperAdmin ? 'Super Admin Portal' : isRegAdmin ? 'Registration Portal' : 'Admin Portal'}
-                </p>
               </div>
             )}
           </div>
-          {isMobile ? (
+          {isMobile && (
             <button
               onClick={() => setSidebarOpen(false)}
               className="rounded-lg p-2 text-white/80 hover:bg-white/10 lg:hidden cursor-pointer"
@@ -169,43 +178,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
             >
               <X className="h-5 w-5" />
             </button>
-          ) : (
-            !collapsed && (
-              <button
-                onClick={() => setSidebarCollapsed(true)}
-                className="hidden lg:inline-flex rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                title="Collapse sidebar"
-                aria-label="Collapse sidebar"
-              >
-                <PanelLeftClose className="h-4 w-4" />
-              </button>
-            )
           )}
         </div>
-
-        {/* Role Pill */}
-        {!collapsed && (
-          <div className="px-4 pt-4 pb-2">
-            <div
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium border ${
-                isSuperAdmin
-                  ? 'bg-[#F5A614]/15 border-[#F5A614]/35 text-amber-100'
-                  : 'bg-white/10 border-white/15 text-emerald-50'
-              }`}
-            >
-              <ShieldCheck
-                className={`h-4 w-4 shrink-0 ${
-                  isSuperAdmin ? 'text-[#F5A614]' : 'text-emerald-300'
-                }`}
-              />
-              <span className="truncate">
-                {isSuperAdmin
-                  ? 'Full Governance Access'
-                  : isRegAdmin ? 'Registration Admin' : 'Daily monitoring'}
-              </span>
-            </div>
-          </div>
-        )}
 
         {/* Navigation */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
@@ -290,7 +264,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
       >
         {/* Top Header */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md">
-          <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-2 pl-2 pr-3 sm:gap-4 sm:pl-4 sm:pr-6 lg:pl-3 lg:pr-8">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
@@ -299,64 +273,114 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ role }) => {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              {sidebarCollapsed && (
-                <button
-                  onClick={() => setSidebarCollapsed(false)}
-                  className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 lg:inline-flex cursor-pointer"
-                  title="Expand sidebar"
-                  aria-label="Expand sidebar"
-                >
-                  <PanelLeftOpen className="h-4 w-4" />
-                </button>
-              )}
+              <button
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:inline-flex cursor-pointer"
+                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
+                <Menu className="h-5 w-5" />
+              </button>
               <img src="/shishu-mandir-logo.jpg" alt="" className="h-8 w-8 shrink-0 rounded-md object-contain sm:hidden" />
               <div className="min-w-0">
-                <p className="hidden truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0D642F] sm:block">
-                  {portalName}
-                </p>
                 <h1 className="truncate text-base font-bold leading-tight text-slate-900 font-heading sm:text-lg">{pageTitle}</h1>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-              <span className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 xl:inline-flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#168D45]" />
+              <span className="hidden text-xs font-medium text-slate-600 xl:inline-flex">
                 {todayLabel}
               </span>
 
-              <button
-                onClick={() =>
-                  navigate(isSuperAdmin ? '/super-admin/status' : isRegAdmin ? '/registration/applications' : '/admin/dashboard')
-                }
-                className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0D642F] transition-colors cursor-pointer"
-                title={bellTitle}
-                aria-label={bellCount > 0 ? `${bellTitle}: ${bellCount}` : bellTitle}
-              >
-                <Bell className="h-5 w-5" />
-                {bellCount > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F5A614] px-1 text-[10px] font-bold text-slate-950 ring-2 ring-white">
-                    {bellCount > 99 ? '99+' : bellCount}
-                  </span>
+              <div className="relative" ref={notifRef}>
+                <button
+                  onClick={() => {
+                    setNotifOpen(!notifOpen);
+                    setMenuOpen(false);
+                  }}
+                  className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#0D642F] transition-colors cursor-pointer"
+                  title={bellTitle}
+                  aria-label={bellCount > 0 ? `${bellTitle}: ${bellCount}` : bellTitle}
+                  aria-haspopup="menu"
+                  aria-expanded={notifOpen}
+                >
+                  <Bell className="h-5 w-5" />
+                  {bellCount > 0 && (
+                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F5A614] px-1 text-[10px] font-bold text-slate-950 ring-2 ring-white">
+                      {bellCount > 99 ? '99+' : bellCount}
+                    </span>
+                  )}
+                </button>
+
+                {notifOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-700">{bellTitle}</p>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                        {bellCount}
+                      </span>
+                    </div>
+                    <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                      {isSuperAdmin || isRegAdmin ? (
+                        openAppsList.length === 0 ? (
+                          <p className="px-4 py-6 text-center text-xs text-slate-500">No applications in progress.</p>
+                        ) : (
+                          openAppsList.map((a) => (
+                            <button
+                              key={a.id}
+                              role="menuitem"
+                              onClick={() =>
+                                navigate(isSuperAdmin ? `/super-admin/applications/${a.id}` : `/registration/applications/${a.id}`)
+                              }
+                              className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-slate-50 cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-slate-900">{a.fullName}</p>
+                                <p className="truncate text-xs text-slate-500">{a.phone}</p>
+                              </div>
+                              <span className="shrink-0 text-[11px] font-semibold text-[#0D642F]">In progress</span>
+                            </button>
+                          ))
+                        )
+                      ) : notReportedDrivers.length === 0 ? (
+                        <p className="px-4 py-6 text-center text-xs text-slate-500">All active drivers reported today.</p>
+                      ) : (
+                        notReportedDrivers.map((d) => (
+                          <button
+                            key={d.id}
+                            role="menuitem"
+                            onClick={() => navigate(`/admin/drivers/${d.id}/report`)}
+                            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-slate-50 cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-slate-900">{d.fullName}</p>
+                              <p className="truncate text-xs text-slate-500">{d.phone}</p>
+                            </div>
+                            <span className="shrink-0 text-[11px] font-semibold text-rose-600">Not reported</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
                 )}
-              </button>
+              </div>
 
               <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMenuOpen(!menuOpen)}
-                  className="flex items-center gap-2 rounded-lg p-1 pr-1.5 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="flex items-center justify-center rounded-full p-0.5 hover:ring-2 hover:ring-[#168D45]/30 transition-all cursor-pointer"
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
+                  aria-label="Profile menu"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0D642F] text-sm font-bold text-white font-heading">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0D642F] text-sm font-bold text-white font-heading">
                     {initials}
                   </span>
-                  <span className="hidden max-w-[10rem] text-left md:block">
-                    <span className="block truncate text-sm font-semibold leading-tight text-slate-900">{session?.name}</span>
-                    <span className="block truncate text-xs leading-tight text-slate-500">{roleTitle}</span>
-                  </span>
-                  <ChevronDown className={`hidden h-4 w-4 text-slate-400 transition-transform sm:block ${menuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {menuOpen && (

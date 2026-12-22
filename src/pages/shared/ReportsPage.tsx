@@ -203,7 +203,6 @@ export const ReportsPage: React.FC = () => {
   const tiles = [
     { label: 'Total kilometres', value: `${num(report.totalKm)} km`, icon: Route },
     { label: 'Total earnings', value: inr(report.totalEarnings), icon: IndianRupee },
-    { label: 'Drivers who drove', value: `${report.worked} / ${drivers.length}`, icon: Users },
     { label: period === 'daily' ? 'Entries that day' : 'Daily entries', value: String(report.entries), icon: CalendarCheck },
     { label: 'Average per entry', value: inr(report.avgPerDay), icon: TrendingUp },
   ];
@@ -305,11 +304,11 @@ export const ReportsPage: React.FC = () => {
       <h2 className="text-lg font-bold text-slate-900 font-heading">{label(period, key)}</h2>
 
       {/* Figures */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {tiles.map(({ label: l, value, icon: Icon }, i) => (
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {tiles.map(({ label: l, value, icon: Icon }) => (
           <div
             key={l}
-            className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${i === tiles.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
           >
             <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{l}</p>

@@ -15,7 +15,6 @@ const AdminDashboardPage = page(() => import('./pages/admin/AdminDashboardPage')
 const SuperAdminDashboardPage = page(() => import('./pages/super-admin/SuperAdminDashboardPage'), 'SuperAdminDashboardPage');
 const StatusOverviewPage = page(() => import('./pages/super-admin/StatusOverviewPage'), 'StatusOverviewPage');
 const AdminManagementPage = page(() => import('./pages/super-admin/AdminManagementPage'), 'AdminManagementPage');
-const NotificationsPage = page(() => import('./pages/shared/NotificationsPage'), 'NotificationsPage');
 const DriverManagementPage = page(() => import('./pages/shared/DriverManagementPage'), 'DriverManagementPage');
 const FilteredDriversPage = page(() => import('./pages/shared/FilteredDriversPage'), 'FilteredDriversPage');
 const DriverReportPage = page(() => import('./pages/shared/DriverReportPage'), 'DriverReportPage');
@@ -82,7 +81,6 @@ export function App() {
             <Route path="approvals" element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="hubs" element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="reports" element={<ReportsPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
 
@@ -109,7 +107,6 @@ export function App() {
             {/* km and earnings are in Reports now */}
             <Route path="analytics/*" element={<Navigate to="/super-admin/reports" replace />} />
             <Route path="status" element={<StatusOverviewPage />} />
-            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="applications" element={<ApplicationsPage basePath="/super-admin" canCreate />} />
             <Route path="applications/new" element={<NewApplicationPage basePath="/super-admin" />} />
             <Route path="applications/:id" element={<ApplicationDetailPage basePath="/super-admin" canAct />} />
