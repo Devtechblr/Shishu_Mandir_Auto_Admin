@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, UserCheck, Route, IndianRupee, ArrowRight, Trophy, CalendarDays } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { DateLockCard } from '../../components/DateLockCard';
 
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 const num = (n: number) => Math.round(n).toLocaleString('en-IN');
@@ -210,6 +211,9 @@ export const SuperAdminDashboardPage: React.FC = () => {
           to="/super-admin/reports"
         />
       </div>
+
+      {/* Date lock: unlock past days for daily entries */}
+      <DateLockCard />
 
       {/* Two charts, one measure each */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
